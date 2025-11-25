@@ -21,6 +21,11 @@ func startRepl(cfg *config) {
 		}
 
 		commandName := cleaned[0]
+		args := []string{}
+		if len(cleaned) > 1 {
+			args = cleaned[1:]
+		}
+
 		availableCommands := getCommands()
 
 		command, ok := availableCommands[commandName]
@@ -29,7 +34,7 @@ func startRepl(cfg *config) {
 			continue
 		}
 
-		err := command.callback(cfg)
+		err := command.callback(cfg, args...)
 		if err != nil {
 			fmt.Println(err)
 		}
@@ -39,7 +44,7 @@ func startRepl(cfg *config) {
 type clicommand struct {
 	name        string
 	description string
-	callback    func(*config) error
+	callback    func(*config, ...string) error
 }
 
 func getCommands() map[string]clicommand {
@@ -58,6 +63,26 @@ func getCommands() map[string]clicommand {
 			name:        "mapb",
 			description: "List some Location Areas (previous page)",
 			callback:    callbackMapb,
+		},
+		"explore": {
+			name:        "explore {location_area}",
+			description: "List Pokemon in a Location Area",
+			callback:    callbackExplore,
+		},
+		"inspect": {
+			name:        "inspect {pokemon_name}",
+			description: "Inspect a caught Pokemon",
+			callback:    callbackInspect,
+		},
+		"catch": {
+			name:        "catch {pokemon_name}",
+			description: "Attempt to catch a Pokemon",
+			callback:    callbackCatch,
+		},
+		"pokedex": {
+			name:        "pokedex",
+			description: "List all caught Pokemon",
+			callback:    callbackPokedex,
 		},
 		"exit": {
 			name:        "exit",
