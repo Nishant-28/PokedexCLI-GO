@@ -7,15 +7,13 @@ import (
 	"strings"
 )
 
-func startRepl() {
+func startRepl(cfg *config) {
 	scanner := bufio.NewScanner(os.Stdin)
 
 	for {
 		fmt.Print(">> ")
-
 		scanner.Scan()
 		text := scanner.Text()
-
 		cleaned := cleanInput(text)
 
 		if len(cleaned) == 0 {
@@ -23,7 +21,6 @@ func startRepl() {
 		}
 
 		commandName := cleaned[0]
-
 		availableCommands := getCommands()
 
 		command, ok := availableCommands[commandName]
@@ -32,7 +29,7 @@ func startRepl() {
 			continue
 		}
 
-		err := command.callback()
+		err := command.callback(cfg)
 		if err != nil {
 			fmt.Println(err)
 		}
@@ -42,7 +39,7 @@ func startRepl() {
 type clicommand struct {
 	name        string
 	description string
-	callback    func() error
+	callback    func(*config) error
 }
 
 func getCommands() map[string]clicommand {
@@ -51,6 +48,16 @@ func getCommands() map[string]clicommand {
 			name:        "help",
 			description: "Displays help information",
 			callback:    callbackHelp,
+		},
+		"map": {
+			name:        "map",
+			description: "List some Location Areas",
+			callback:    callbackMap,
+		},
+		"mapb": {
+			name:        "mapb",
+			description: "List some Location Areas (previous page)",
+			callback:    callbackMapb,
 		},
 		"exit": {
 			name:        "exit",

@@ -1,19 +1,20 @@
 package main
 
 import (
-	"fmt"
-	"log"
+	"time"
 
 	"github.com/Nishant-28/pokedexcli/internal/pokeapi"
 )
 
-func main() {
-	pokeapiClient := pokeapi.NewClient()
+type config struct {
+	pokeapiClient       pokeapi.Client
+	nextLocationAreaURL *string
+	prevLocationAreaURL *string
+}
 
-	resp, err := pokeapiClient.ListLocationAreas()
-	if err != nil {
-		log.Fatal(err)
+func main() {
+	cfg := config{
+		pokeapiClient: pokeapi.NewClient(time.Hour),
 	}
-	fmt.Println(resp)
-	// startRepl()
+	startRepl(&cfg)
 }
